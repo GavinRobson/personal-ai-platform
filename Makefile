@@ -9,8 +9,15 @@ install:
 dev: shell
 shell:
 	pnpm --dir apps/shell dev
+
+stopwatch:
+	pnpm --dir plugins/stopwatch dev
+preview-stopwatch:
+	pnpm --dir plugins/stopwatch preview
 clock:
-	pnpm --dir plugins/clock dev --port 5174
+	pnpm --dir plugins/clock dev
+preview-clock:
+	pnpm --dir plugins/clock preview
 runtime:
 	cd apps/runtime && go run .
 test:

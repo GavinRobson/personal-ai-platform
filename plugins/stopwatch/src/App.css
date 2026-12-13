@@ -1,0 +1,46 @@
+.stopwatch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  min-height: 100dvh;
+  padding: 24px;
+}
+
+.stopwatch h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  color: #94a3b8;
+}
+
+.stopwatch-time {
+  font-size: clamp(1.75rem, 9vw, 3rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.stopwatch-controls {
+  display: flex;
+  gap: 12px;
+}
+
+.stopwatch-controls button {
+  min-width: 90px;
+  min-height: 44px;
+  padding: 12px 20px;
+  border: none;
+  border-radius: 8px;
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.primary-button {
+  background: #2563eb;
+}
+
+.secondary-button {
+  background: #334155;
+}
