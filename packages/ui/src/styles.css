@@ -1,0 +1,110 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  width: 100%;
+  min-height: 100%;
+}
+
+body {
+  color: var(--pai-color-text);
+  font-family: system-ui, sans-serif;
+}
+
+body.pai-shell {
+  background: var(--pai-color-background);
+}
+
+body.pai-plugin {
+  background: transparent;
+}
+
+/* Panel */
+
+.pai-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--pai-spacing-medium);
+
+  min-height: 100dvh;
+  padding: var(--pai-spacing-large);
+}
+
+.pai-panel-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  color: var(--pai-color-muted);
+}
+
+/* Button */
+
+.pai-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  min-height: 44px;
+  min-width: 80px;
+
+  padding: 10px var(--pai-spacing-medium);
+  border: 0;
+  border-radius: var(--pai-radius-medium);
+
+  font: inherit;
+  cursor: pointer;
+}
+
+.pai-button--primary {
+  background: var(--pai-color-primary);
+  color: var(--pai-color-primaryText);
+}
+
+.pai-button--secondary {
+  background: var(--pai-color-border);
+  color: var(--pai-color-text);
+}
+
+.pai-button--danger {
+  background: var(--pai-color-danger);
+  color: #ffffff;
+}
+
+.pai-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.pai-button:focus-visible {
+  outline: 2px solid var(--pai-color-primary);
+  outline-offset: 3px;
+}
+
+/* Typography */
+
+.pai-text--body {
+  color: var(--pai-color-text);
+  font-size: 1rem;
+}
+
+.pai-text--muted {
+  color: var(--pai-color-muted);
+  font-size: 0.875rem;
+}
+
+.pai-text--heading {
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+
+.pai-text--display {
+  font-size: clamp(1.75rem, 9vw, 3rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}

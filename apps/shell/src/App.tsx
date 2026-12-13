@@ -1,3 +1,5 @@
+import { Button, Text } from "@personal-ai/ui";
+
 import { PluginFrame } from "./plugins/PluginFrame";
 import { usePlugins } from "./plugins/usePlugins";
 
@@ -6,18 +8,22 @@ import "./App.css";
 export default function App() {
   const { plugins, error } = usePlugins();
 
+  function handleFeatureRequest() {
+    console.log("Feature request");
+  }
+
   return (
     <main className="shell">
       <header className="shell-header">
-        <h1>Personal AI Platform</h1>
+        <Text variant="heading">
+          Personal AI Platform
+        </Text>
 
-        <button
-          onClick={() => {
-            console.log("Feature request");
-          }}
+        <Button
+          onClick={handleFeatureRequest}
         >
           + Request feature
-        </button>
+        </Button>
       </header>
 
       {error && <div role="alert">Plugin catalog error: {error}</div>}

@@ -1,5 +1,7 @@
 import { useEffect } from "react";
 
+import { Panel, Text, Button, Stack } from "@personal-ai/ui";
+
 import { plugin } from "./plugin";
 import { useStopwatch } from "./useStopwatch";
 import { formatTime } from "./formatTime";
@@ -7,42 +9,25 @@ import { formatTime } from "./formatTime";
 import "./App.css";
 
 export default function App() {
-  const {
-    elapsed,
-    isRunning,
-    start,
-    pause,
-    reset
-  } = useStopwatch();
+  const { elapsed, isRunning, start, pause, reset } = useStopwatch();
 
   useEffect(() => {
     plugin?.ready();
   }, []);
 
   return (
-    <main className="stopwatch">
-      <h2>Stopwatch</h2>
+    <Panel title="Stopwatch">
+      <Text variant="display">{formatTime(elapsed)}</Text>
 
-      <div className="stopwatch-time">
-        {formatTime(elapsed)}
-      </div>
-
-      <div className="stopwatch-controls">
-        <button
-          onClick={isRunning ? pause : start}
-          className="primary-button"
-        >
+      <Stack direction="row">
+        <Button onClick={isRunning ? pause : start}>
           {isRunning ? "Pause" : "Start"}
-        </button>
+        </Button>
 
-        <button
-          onClick={reset}
-          className="secondary-button"
-        >
+        <Button variant="secondary" onClick={reset}>
           Reset
-        </button>
-      </div>
-    </main>
-  )
+        </Button>
+      </Stack>
+    </Panel>
+  );
 }
-

@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+
+import { Panel, Text, Stack } from "@personal-ai/ui";
 import { plugin } from "./plugin";
 
 export default function App() {
@@ -15,8 +17,18 @@ export default function App() {
   }, []);
 
   return (
-    <main>
-      <h1>{time.toLocaleTimeString()}</h1>
-    </main>
-  )
+    <Panel title="Clock">
+      <Stack gap="small">
+        <Text variant="display">{time.toLocaleTimeString()}</Text>
+
+        <Text variant="muted">
+          {time.toLocaleDateString(undefined, {
+            weekday: "long",
+            month: "long",
+            day: "numeric",
+          })}
+        </Text>
+      </Stack>
+    </Panel>
+  );
 }
