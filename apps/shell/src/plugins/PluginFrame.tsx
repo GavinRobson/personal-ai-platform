@@ -1,14 +1,35 @@
 import { useEffect, useRef, useState } from "react";
 
-import { validatePluginMessage } from "@personal-ai/contracts";
+import {
+  ThemeUpdatedMessageSchema,
+  validatePluginMessage,
+  type Theme,
+} from "@personal-ai/contracts";
 
 import type { InstalledPlugin } from "./types";
+import { useTheme } from "../theme/themeContext";
 
 interface PluginFrameProps {
   plugin: InstalledPlugin;
 }
 
+function sendTheme(
+  iframe: HTMLIFrameElement | null,
+  theme: Theme,
+  nonce: string,
+) {
+  const message = ThemeUpdatedMessageSchema.parse({
+    type: "theme.updated",
+    nonce,
+    theme,
+  });
+
+  iframe?.contentWindow?.postMessage(message, "*");
+}
+
 export function PluginFrame({ plugin }: PluginFrameProps) {
+  const { theme } = useTheme();
+
   const iframeRef = useRef<HTMLIFrameElement>(null);
 
   const [nonce] = useState(() => crypto.randomUUID());
@@ -59,13 +80,22 @@ export function PluginFrame({ plugin }: PluginFrameProps) {
 
     window.addEventListener("message", handleMessage);
 
-    setCanMount(true);
+    const mountTimeout = window.setTimeout(() => {
+      setCanMount(true);
+    }, 0);
 
     return () => {
       window.removeEventListener("message", handleMessage);
+      window.clearTimeout(mountTimeout);
       window.clearTimeout(timeout);
     };
   }, [manifest.pluginId, nonce]);
+
+  useEffect(() => {
+    if (!isReady) return;
+
+    sendTheme(iframeRef.current, theme, nonce);
+  }, [theme, isReady, nonce]);
 
   return (
     <section className="plugin-frame">

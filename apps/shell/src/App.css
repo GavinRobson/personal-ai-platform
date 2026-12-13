@@ -15,8 +15,7 @@
 
 .plugin-grid {
   display: grid;
-  grid-template-columns:
-    repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: var(--pai-spacing-medium);
 }
 
@@ -49,4 +48,30 @@
 .shell-error {
   color: var(--pai-color-danger);
   padding: var(--pai-spacing-medium);
+}
+
+.theme-selector {
+  min-height: 44px;
+
+  padding: 10px var(--pai-spacing-medium);
+
+  background: var(--pai-color-surface);
+  color: var(--pai-color-text);
+
+  border: 1px solid var(--pai-color-border);
+  border-radius: var(--pai-radius-medium);
+
+  font: inherit;
+  cursor: pointer;
+}
+
+.theme-selector:focus-visible {
+  outline: 2px solid var(--pai-color-primary);
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .shell-header {
+    flex-wrap: wrap;
+  }
 }

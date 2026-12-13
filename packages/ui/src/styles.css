@@ -63,7 +63,7 @@ body.pai-plugin {
 
 .pai-button--primary {
   background: var(--pai-color-primary);
-  color: var(--pai-color-primaryText);
+  color: var(--pai-color-primary-text);
 }
 
 .pai-button--secondary {
@@ -73,7 +73,7 @@ body.pai-plugin {
 
 .pai-button--danger {
   background: var(--pai-color-danger);
-  color: #ffffff;
+  color: var(--pai-color-primary-text);
 }
 
 .pai-button:disabled {

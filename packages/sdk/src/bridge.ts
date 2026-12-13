@@ -1,7 +1,9 @@
 import {
   SDK_VERSION,
   PluginReadyMessageSchema,
+  validateHostMessage,
   type PluginReadyMessage,
+  type Theme,
 } from "@personal-ai/contracts";
 
 export interface PluginOptions {
@@ -24,7 +26,34 @@ export function createPlugin(options: PluginOptions) {
     window.parent.postMessage(validated, options.hostOrigin);
   }
 
+  function onThemeChange(callback: (theme: Theme) => void): () => void {
+    function handleMessage(e: MessageEvent) {
+      if (e.source !== window.parent) return;
+
+      if (e.origin !== options.hostOrigin) return;
+
+      const result = validateHostMessage(e.data);
+
+      if (!result.success) return;
+
+      const message = result.data;
+
+      if (message.nonce !== options.nonce) return;
+
+      if (message.type === "theme.updated") {
+        callback(message.theme);
+      }
+    }
+
+    window.addEventListener("message", handleMessage);
+
+    return () => {
+      window.removeEventListener("message", handleMessage);
+    };
+  }
+
   return {
     ready,
+    onThemeChange,
   };
 }

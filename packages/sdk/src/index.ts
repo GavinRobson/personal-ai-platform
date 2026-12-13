@@ -10,3 +10,5 @@ export type {
   PluginManifest,
   PluginReadyMessage
 } from "@personal-ai/contracts";
+
+export type { Theme } from "@personal-ai/contracts";

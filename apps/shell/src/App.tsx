@@ -1,7 +1,8 @@
-import { Button, Text } from "@personal-ai/ui";
+import { Button, Text, Stack } from "@personal-ai/ui";
 
 import { PluginFrame } from "./plugins/PluginFrame";
 import { usePlugins } from "./plugins/usePlugins";
+import { ThemeSelector } from "./theme/ThemeSelector";
 
 import "./App.css";
 
@@ -15,18 +16,20 @@ export default function App() {
   return (
     <main className="shell">
       <header className="shell-header">
-        <Text variant="heading">
-          Personal AI Platform
-        </Text>
+        <Text variant="heading">Personal AI Platform</Text>
 
-        <Button
-          onClick={handleFeatureRequest}
-        >
-          + Request feature
-        </Button>
+        <Stack direction="row" gap="small">
+          <ThemeSelector />
+
+          <Button onClick={handleFeatureRequest}>+ Request feature</Button>
+        </Stack>
       </header>
 
-      {error && <div role="alert">Plugin catalog error: {error}</div>}
+      {error && (
+        <div className="shell-error" role="alert">
+          Plugin catalog error: {error}
+        </div>
+      )}
 
       <div className="plugin-grid">
         {plugins.map((plugin) => (
