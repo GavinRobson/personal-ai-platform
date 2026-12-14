@@ -3,29 +3,48 @@ import { builtInThemes } from "@personal-ai/ui";
 import { useTheme } from "./themeContext";
 
 export function ThemeSelector() {
-  const { theme, setTheme } = useTheme();
+  const {
+    theme,
+    committedTheme,
+    previewTheme,
+    cancelPreview
+  } = useTheme();
 
-  const isBuiltIn = builtInThemes.some((item) => item.id === theme.id);
+  const isBuiltIn = builtInThemes.some(
+    item => item.id === theme.id
+  );
 
   return (
     <select
       className="theme-selector"
-      aria-label="Platform theme"
+      aria-label="Preview platform theme"
       value={theme.id}
-      onChange={(event) => {
+      onChange={event => {
         const selected = builtInThemes.find(
-          (item) => item.id === event.target.value,
+          item => item.id === event.target.value
         );
 
-        if (selected) {
-          setTheme(selected);
+        if (!selected) return;
+
+        if (selected.id === committedTheme.id) {
+          cancelPreview();
+          return;
         }
+
+        previewTheme(selected);
       }}
     >
-      {!isBuiltIn && <option value={theme.id}>{theme.name}</option>}
+      {!isBuiltIn && (
+        <option value={theme.id}>
+          {theme.name}
+        </option>
+      )}
 
-      {builtInThemes.map((item) => (
-        <option key={item.id} value={item.id}>
+      {builtInThemes.map(item => (
+        <option
+          key={item.id}
+          value={item.id}
+        >
           {item.name}
         </option>
       ))}

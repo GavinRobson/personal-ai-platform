@@ -1,12 +1,36 @@
-import { ThemeSchema, type Theme } from "@personal-ai/contracts";
+import {
+  ThemeSchema,
+  ThemeHistorySchema,
+  ThemeRevisionSchema,
+  type Theme,
+  type ThemeHistory,
+  type ThemeRevision,
+} from "@personal-ai/contracts";
 
 import { defaultTheme } from "@personal-ai/ui";
 
-const STORAGE_KEY = "personal-ai:active-theme";
+const HISTORY_KEY = "personal-ai:theme-history";
+const LEGACY_KEY = "personal-ai:active-theme";
 
-export function readStoredTheme(): Theme {
+export const MAX_THEME_REVISIONS = 50;
+
+export function createThemeRevision(
+  theme: Theme,
+  reason: ThemeRevision["reason"],
+  restoredFrom?: string,
+): ThemeRevision {
+  return ThemeRevisionSchema.parse({
+    id: crypto.randomUUID(),
+    createdAt: new Date().toISOString(),
+    theme,
+    reason,
+    restoredFrom,
+  });
+}
+
+function readLegacyTheme(): Theme {
   try {
-    const stored = localStorage.getItem(STORAGE_KEY);
+    const stored = localStorage.getItem(LEGACY_KEY);
 
     if (!stored) return defaultTheme;
 
@@ -18,12 +42,29 @@ export function readStoredTheme(): Theme {
   }
 }
 
-export function storeTheme(theme: Theme): void {
+export function readThemeHistory(): ThemeHistory {
   try {
-    const validated = ThemeSchema.parse(theme);
+    const stored = localStorage.getItem(HISTORY_KEY);
 
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(validated));
-  } catch (err) {
-    console.warn("Unable to persist theme:", err);
+    if (stored) {
+      const result = ThemeHistorySchema.safeParse(JSON.parse(stored));
+
+      if (result.success) {
+        return result.data;
+      }
+    }
+  } catch {
+    // Fall back to a safe initial theme.
   }
+
+  return {
+    version: 1,
+    revisions: [createThemeRevision(readLegacyTheme(), "initial")],
+  };
+}
+
+export function storeThemeHistory(history: ThemeHistory): void {
+  const validated = ThemeHistorySchema.parse(history);
+
+  localStorage.setItem(HISTORY_KEY, JSON.stringify(validated));
 }

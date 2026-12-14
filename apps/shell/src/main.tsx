@@ -6,20 +6,20 @@ import { applyTheme } from "@personal-ai/ui";
 import "@personal-ai/ui/styles.css";
 
 import { ThemeProvider } from "./theme/ThemeProvider";
-import { readStoredTheme } from "./theme/themeStorage";
+import { readThemeHistory } from "./theme/themeStorage";
 
 import App from "./App";
 
-const initialTheme = readStoredTheme();
+const initialHistory = readThemeHistory();
 
-applyTheme(initialTheme);
+applyTheme(initialHistory.revisions[0].theme);
 
 document.body.classList.add("pai-shell");
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <ThemeProvider initialTheme={initialTheme}>
+    <ThemeProvider initialHistory={initialHistory}>
       <App />
     </ThemeProvider>
-  </StrictMode>,
+  </StrictMode>
 );

@@ -1,10 +1,34 @@
 import { createContext, useContext } from "react";
 
-import type { Theme } from "@personal-ai/contracts";
+import type { Theme, ThemeRevision } from "@personal-ai/contracts";
+
+export interface ThemeCandidate {
+  id: string;
+  theme: Theme;
+
+  reason: "selection" | "custom" | "restore";
+
+  restoredFrom?: string;
+}
 
 export interface ThemeContextValue {
   theme: Theme;
-  setTheme: (theme: Theme) => void;
+  committedTheme: Theme;
+
+  candidate: ThemeCandidate | null;
+
+  revisions: readonly ThemeRevision[];
+
+  error: string | null;
+
+  previewTheme: (
+    theme: Theme,
+    reason?: "selection" | "custom"
+  ) => void;
+
+  acceptPreview: (candidateId: string) => boolean;
+  cancelPreview: () => void;
+  restoreRevision: (revisionId: string) => void;
   resetTheme: () => void;
 }
 

@@ -2,7 +2,10 @@ import { Button, Text, Stack } from "@personal-ai/ui";
 
 import { PluginFrame } from "./plugins/PluginFrame";
 import { usePlugins } from "./plugins/usePlugins";
+
 import { ThemeSelector } from "./theme/ThemeSelector";
+import { ThemePreviewBar } from "./theme/ThemePreviewBar";
+import { ThemeHistory } from "./theme/ThemeHistory";
 
 import "./App.css";
 
@@ -25,6 +28,8 @@ export default function App() {
         </Stack>
       </header>
 
+      <ThemePreviewBar />
+
       {error && (
         <div className="shell-error" role="alert">
           Plugin catalog error: {error}
@@ -43,6 +48,8 @@ export default function App() {
           />
         ))}
       </div>
+
+      <ThemeHistory />
     </main>
   );
 }
