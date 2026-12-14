@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 import { Button, Text, Stack } from "@personal-ai/ui";
 
@@ -10,26 +10,36 @@ import { ThemePreviewBar } from "./theme/ThemePreviewBar";
 
 import { ThemeHistory } from "./theme/ThemeHistory";
 
-import { defaultWorkspace } from "./workspace/defaultWorkspace";
+import { useWorkspace } from "./workspace/workspaceContext";
 
 import { PageRenderer } from "./workspace/PageRenderer";
 
 import { PageSelector } from "./workspace/PageSelector";
+
+import { WorkspacePreview } from "./workspace/WorkspacePreview";
+
+import { WorkspaceControls } from "./workspace/WorkspaceControls";
+
+import { WorkspaceHistory } from "./workspace/WorkspaceHistory";
 
 import "./App.css";
 
 export default function App() {
   const { plugins, error } = usePlugins();
 
-  const [activePageId, setActivePageId] = useState(
-    defaultWorkspace.defaultPageId,
-  );
+  const { workspace } = useWorkspace();
+
+  const [activePageId, setActivePageId] = useState(workspace.defaultPageId);
 
   const activePage =
-    defaultWorkspace.pages.find((page) => page.id === activePageId) ??
-    defaultWorkspace.pages.find(
-      (page) => page.id === defaultWorkspace.defaultPageId,
-    )!;
+    workspace.pages.find((page) => page.id === activePageId) ??
+    workspace.pages.find((page) => page.id === workspace.defaultPageId)!;
+
+  useEffect(() => {
+    if (activePageId !== activePage.id) {
+      setActivePageId(activePage.id);
+    }
+  }, [activePageId, activePage.id]);
 
   function handleFeatureRequest() {
     console.log("Feature request");
@@ -49,8 +59,10 @@ export default function App() {
 
       <ThemePreviewBar />
 
+      <WorkspacePreview plugins={plugins} />
+
       <PageSelector
-        pages={defaultWorkspace.pages}
+        pages={workspace.pages}
         activePageId={activePage.id}
         onSelectPage={setActivePageId}
       />
@@ -62,6 +74,10 @@ export default function App() {
       )}
 
       <PageRenderer page={activePage} plugins={plugins} />
+
+      <WorkspaceControls />
+
+      <WorkspaceHistory />
 
       <ThemeHistory />
     </main>

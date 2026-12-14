@@ -1,70 +1,62 @@
 import {
   ThemeSchema,
   ThemeHistorySchema,
-  ThemeRevisionSchema,
   type Theme,
-  type ThemeHistory,
-  type ThemeRevision,
+  type ConfigHistory,
 } from "@personal-ai/contracts";
 
 import { defaultTheme } from "@personal-ai/ui";
 
-const HISTORY_KEY = "personal-ai:theme-history";
-const LEGACY_KEY = "personal-ai:active-theme";
+import {
+  createLocalConfigStorage,
+  createRevision,
+} from "../configuration/configStorage";
 
-export const MAX_THEME_REVISIONS = 50;
+function migrateThemeHistory(): ConfigHistory<Theme> | null {
+  const storedHistory = localStorage.getItem("personal-ai:theme-history");
 
-export function createThemeRevision(
-  theme: Theme,
-  reason: ThemeRevision["reason"],
-  restoredFrom?: string,
-): ThemeRevision {
-  return ThemeRevisionSchema.parse({
-    id: crypto.randomUUID(),
-    createdAt: new Date().toISOString(),
-    theme,
-    reason,
-    restoredFrom,
-  });
-}
-
-function readLegacyTheme(): Theme {
-  try {
-    const stored = localStorage.getItem(LEGACY_KEY);
-
-    if (!stored) return defaultTheme;
-
-    const result = ThemeSchema.safeParse(JSON.parse(stored));
-
-    return result.success ? result.data : defaultTheme;
-  } catch {
-    return defaultTheme;
-  }
-}
-
-export function readThemeHistory(): ThemeHistory {
-  try {
-    const stored = localStorage.getItem(HISTORY_KEY);
-
-    if (stored) {
-      const result = ThemeHistorySchema.safeParse(JSON.parse(stored));
+  if (storedHistory) {
+    try {
+      const result = ThemeHistorySchema.safeParse(JSON.parse(storedHistory));
 
       if (result.success) {
-        return result.data;
+        return {
+          version: 1,
+
+          revisions: result.data.revisions.map(({ theme, ...revision }) => ({
+            ...revision,
+            value: theme,
+          })),
+        };
       }
+    } catch {
+      // Try the original single-theme format.
     }
-  } catch {
-    // Fall back to a safe initial theme.
   }
 
-  return {
-    version: 1,
-    revisions: [createThemeRevision(readLegacyTheme(), "initial")],
-  };
+  const legacyTheme = localStorage.getItem("personal-ai:active-theme");
+
+  if (legacyTheme) {
+    const result = ThemeSchema.safeParse(JSON.parse(legacyTheme));
+
+    if (result.success) {
+      return {
+        version: 1,
+
+        revisions: [createRevision(result.data, "initial")],
+      };
+    }
+  }
+
+  return null;
 }
 
-export function storeThemeHistory(history: ThemeHistory): void {
-  const validated = ThemeHistorySchema.parse(history);
+export const themeStorage = createLocalConfigStorage({
+  key: "personal-ai:config:theme",
 
-  localStorage.setItem(HISTORY_KEY, JSON.stringify(validated));
-}
+  schema: ThemeSchema,
+
+  defaultValue: defaultTheme,
+
+  migrate: migrateThemeHistory,
+});

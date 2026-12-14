@@ -74,3 +74,126 @@
   gap: var(--pai-spacing-small);
   margin-bottom: var(--pai-spacing-large);
 }
+/* Protected workspace approval interface */
+
+.workspace-preview {
+  padding: 16px;
+  margin-bottom: 16px;
+
+  background: #f8fafc;
+  color: #0f172a;
+
+  border: 2px solid #2563eb;
+  border-radius: 12px;
+
+  font: 16px system-ui, sans-serif;
+}
+
+.workspace-preview-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.workspace-preview-header p {
+  font-size: 14px;
+  color: #475569;
+}
+
+.workspace-preview-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.workspace-preview-actions button {
+  min-height: 44px;
+  padding: 10px 16px;
+
+  border: 0;
+  border-radius: 8px;
+
+  font: inherit;
+  cursor: pointer;
+}
+
+.workspace-preview-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.workspace-preview-actions button:focus-visible {
+  outline: 3px solid #0f172a;
+  outline-offset: 2px;
+}
+
+.workspace-preview-page {
+  margin-top: 16px;
+  padding: 12px;
+
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+
+.workspace-preview-grid {
+  display: grid;
+
+  grid-template-columns:
+    repeat(
+      var(--preview-columns),
+      minmax(0, 1fr)
+    );
+
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.workspace-preview-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+
+  min-width: 0;
+  min-height: 100px;
+  padding: 12px;
+
+  background: #e2e8f0;
+  border: 1px dashed #94a3b8;
+  border-radius: 8px;
+
+  overflow-wrap: anywhere;
+}
+
+/* Regular theme-dependent controls */
+
+.workspace-controls,
+.workspace-history {
+  margin-top: var(--pai-spacing-large);
+  padding: var(--pai-spacing-medium);
+
+  background: var(--pai-color-surface);
+  color: var(--pai-color-text);
+
+  border: 1px solid var(--pai-color-border);
+  border-radius: var(--pai-radius-large);
+}
+
+.workspace-controls summary,
+.workspace-history summary {
+  cursor: pointer;
+  margin-bottom: var(--pai-spacing-medium);
+}
+
+.workspace-revision {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+
+  padding: var(--pai-spacing-medium);
+  gap: var(--pai-spacing-medium);
+
+  border-bottom: 1px solid var(--pai-color-border);
+}
