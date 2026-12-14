@@ -3,6 +3,8 @@
   padding: var(--pai-spacing-large);
   background: var(--pai-color-background);
   color: var(--pai-color-text);
+  display: flex;
+  flex-direction: column;
 }
 
 .shell-header {

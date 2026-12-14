@@ -11,6 +11,8 @@ import { useTheme } from "../theme/themeContext";
 
 interface PluginFrameProps {
   plugin: InstalledPlugin;
+  instanceId: string;
+  surfaceId: string;
 }
 
 function sendTheme(
@@ -27,7 +29,7 @@ function sendTheme(
   iframe?.contentWindow?.postMessage(message, "*");
 }
 
-export function PluginFrame({ plugin }: PluginFrameProps) {
+export function PluginFrame({ plugin, instanceId, surfaceId }: PluginFrameProps) {
   const { theme } = useTheme();
 
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -41,7 +43,10 @@ export function PluginFrame({ plugin }: PluginFrameProps) {
   const { manifest, entryUrl } = plugin;
 
   const url = new URL(entryUrl);
+
   url.searchParams.set("nonce", nonce);
+  url.searchParams.set("instanceId", instanceId);
+  url.searchParams.set("surfaceId", surfaceId);
 
   useEffect(() => {
     let ready = false;
@@ -111,7 +116,7 @@ export function PluginFrame({ plugin }: PluginFrameProps) {
         <iframe
           ref={iframeRef}
           src={url.toString()}
-          title={manifest.pluginId}
+          title={`${manifest.pluginId}: ${surfaceId}`}
           sandbox="allow-scripts"
           className="plugin-iframe"
           style={{

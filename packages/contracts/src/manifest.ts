@@ -1,5 +1,7 @@
 import { z } from "zod";
 
+import { SurfacesSchema } from "./surface.js";
+
 export const SDK_VERSION = "0.1.0";
 
 export const PluginManifestSchema = z
@@ -19,6 +21,8 @@ export const PluginManifestSchema = z
     permissions: z.array(z.never()).max(0),
 
     targetPlatform: z.literal("web"),
+
+    surfaces: SurfacesSchema.optional(),
   })
   .strict();
 
