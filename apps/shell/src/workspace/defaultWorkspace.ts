@@ -5,6 +5,29 @@ export const defaultWorkspace = WorkspaceSchema.parse({
 
   defaultPageId: "home",
 
+  navigation: {
+    position: "bottom",
+
+    appearance: "floating",
+
+    size: "medium",
+
+    showLabels: true,
+
+    visibility: "always",
+
+    items: [
+      {
+        pageId: "home",
+        icon: "house",
+      },
+      {
+        pageId: "stopwatch",
+        icon: "timer",
+      },
+    ],
+  },
+
   pages: [
     {
       id: "home",

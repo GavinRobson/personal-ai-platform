@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { NavigationSchema, defaultNavigation } from "./navigation.js";
 import { PageSchema } from "./page.js";
 import { SurfaceIdSchema } from "./surface.js";
 
@@ -10,6 +11,8 @@ export const WorkspaceSchema = z
     defaultPageId: SurfaceIdSchema,
 
     pages: z.array(PageSchema).min(1).max(32),
+
+    navigation: NavigationSchema.default(defaultNavigation),
   })
   .strict()
   .superRefine((workspace, ctx) => {
@@ -41,6 +44,20 @@ export const WorkspaceSchema = z
         path: ["pages"],
         message: "Instance IDs must be unique across the workspace",
       });
+    }
+
+    for (const item of workspace.navigation.items) {
+      const pageExists = workspace.pages.some(
+        (page) => page.id === item.pageId,
+      );
+
+      if (!pageExists) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["navigation", "items"],
+          message: `Navigation references unknown page: ${item.pageId}`,
+        });
+      }
     }
   });
 

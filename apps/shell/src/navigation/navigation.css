@@ -1,0 +1,247 @@
+/* Workspace layout */
+
+.workspace-layout {
+  display: grid;
+
+  flex: 1;
+
+  min-width: 0;
+  min-height: 0;
+}
+
+.workspace-layout-top {
+  grid-template-areas:
+    "navigation"
+    "content";
+
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.workspace-layout-bottom {
+  grid-template-areas:
+    "content"
+    "navigation";
+
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.workspace-layout-left {
+  grid-template-areas: "navigation content";
+
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.workspace-layout-right {
+  grid-template-areas: "content navigation";
+
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+.workspace-navigation-region {
+  grid-area: navigation;
+
+  display: flex;
+  justify-content: center;
+
+  min-width: 0;
+  min-height: 0;
+}
+
+.workspace-content-region {
+  grid-area: content;
+
+  display: flex;
+  flex-direction: column;
+
+  min-width: 0;
+  min-height: 0;
+
+  overflow: auto;
+}
+
+/* Navigation appearance */
+
+.navigation-bar {
+  --navigation-icon-size: 22px;
+  --navigation-item-size: 56px;
+  --navigation-label-size: 12px;
+
+  display: flex;
+
+  min-width: 0;
+  min-height: 0;
+
+  background: var(--pai-color-surface);
+  color: var(--pai-color-text);
+
+  border: 1px solid var(--pai-color-border);
+
+  padding: var(--pai-spacing-small);
+}
+
+.navigation-floating {
+  margin: var(--pai-spacing-small);
+
+  border-radius: var(--pai-radius-large);
+
+  box-shadow: 0 4px 16px rgb(0 0 0 / 12%);
+}
+
+.navigation-attached {
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.navigation-horizontal {
+  max-width: 100%;
+}
+
+.navigation-horizontal.navigation-attached {
+  flex: 1;
+  width: 100%;
+}
+
+.navigation-vertical {
+  max-height: 100%;
+  max-width: 140px;
+}
+
+.navigation-vertical.navigation-attached {
+  flex: 1;
+  height: 100%;
+}
+
+/* Navigation sizes */
+
+.navigation-small {
+  --navigation-icon-size: 18px;
+  --navigation-item-size: 44px;
+  --navigation-label-size: 11px;
+}
+
+.navigation-medium {
+  --navigation-icon-size: 22px;
+  --navigation-item-size: 56px;
+  --navigation-label-size: 12px;
+}
+
+.navigation-large {
+  --navigation-icon-size: 28px;
+  --navigation-item-size: 72px;
+  --navigation-label-size: 14px;
+}
+
+/* Navigation items */
+
+.navigation-items {
+  display: flex;
+
+  min-width: 0;
+  min-height: 0;
+
+  gap: var(--pai-spacing-small);
+
+  overscroll-behavior: contain;
+}
+
+.navigation-horizontal .navigation-items {
+  flex-direction: row;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.navigation-vertical .navigation-items {
+  flex-direction: column;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.navigation-item {
+  display: flex;
+  flex-direction: column;
+
+  flex-shrink: 0;
+
+  align-items: center;
+  justify-content: center;
+
+  gap: 4px;
+
+  min-width: var(--navigation-item-size);
+  min-height: var(--navigation-item-size);
+  max-width: 120px;
+
+  padding: 8px;
+
+  color: var(--pai-color-muted);
+  background: transparent;
+
+  border: 0;
+  border-radius: var(--pai-radius-medium);
+
+  font: inherit;
+  cursor: pointer;
+}
+
+.navigation-item:not(:disabled):hover {
+  background: var(--pai-color-background);
+  color: var(--pai-color-text);
+}
+
+.navigation-item-active,
+.navigation-item-active:not(:disabled):hover {
+  background: var(--pai-color-primary);
+  color: var(--pai-color-primary-text);
+}
+
+.navigation-item:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+
+.navigation-icon {
+  width: var(--navigation-icon-size);
+  height: var(--navigation-icon-size);
+
+  flex-shrink: 0;
+}
+
+.navigation-label {
+  font-size: var(--navigation-label-size);
+
+  max-width: 100%;
+
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.navigation-item:disabled {
+  cursor: default;
+}
+
+/* Schematic workspace previews */
+
+.workspace-layout-preview {
+  min-height: 0;
+
+  background: var(--pai-color-background);
+
+  border: 1px solid var(--pai-color-border);
+  border-radius: var(--pai-radius-large);
+
+  overflow: hidden;
+}
+
+.workspace-layout-preview .workspace-content-region {
+  padding: 12px;
+}
+
+.workspace-layout-preview .navigation-vertical {
+  max-height: 100%;
+}

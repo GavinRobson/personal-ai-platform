@@ -1,33 +1,30 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 
 import { Button, Text, Stack } from "@personal-ai/ui";
 
+import { environment } from "./config/environment";
+import { DeveloperTools } from "./devtools/DeveloperTools";
 import { usePlugins } from "./plugins/usePlugins";
-
-import { ThemeSelector } from "./theme/ThemeSelector";
 
 import { ThemePreviewBar } from "./theme/ThemePreviewBar";
 
-import { ThemeHistory } from "./theme/ThemeHistory";
+import { NavigationBar } from "./navigation/NavigationBar";
+
+import { WorkspaceLayout } from "./navigation/WorkspaceLayout";
 
 import { useWorkspace } from "./workspace/workspaceContext";
 
 import { PageRenderer } from "./workspace/PageRenderer";
 
-import { PageSelector } from "./workspace/PageSelector";
-
 import { WorkspacePreview } from "./workspace/WorkspacePreview";
 
-import { WorkspaceControls } from "./workspace/WorkspaceControls";
-
-import { WorkspaceHistory } from "./workspace/WorkspaceHistory";
-
+import "./navigation/navigation.css";
 import "./App.css";
 
 export default function App() {
   const { plugins, error } = usePlugins();
 
-  const { workspace } = useWorkspace();
+  const { workspace, candidate, error: workspaceError } = useWorkspace();
 
   const [activePageId, setActivePageId] = useState(workspace.defaultPageId);
 
@@ -35,51 +32,55 @@ export default function App() {
     workspace.pages.find((page) => page.id === activePageId) ??
     workspace.pages.find((page) => page.id === workspace.defaultPageId)!;
 
-  useEffect(() => {
-    if (activePageId !== activePage.id) {
-      setActivePageId(activePage.id);
-    }
-  }, [activePageId, activePage.id]);
+  if (activePageId !== activePage.id) {
+    setActivePageId(activePage.id);
+  }
 
   function handleFeatureRequest() {
     console.log("Feature request");
   }
 
+  const isWorkspacePreviewActive = Boolean(candidate || workspaceError);
+
   return (
-    <main className="shell">
-      <header className="shell-header">
-        <Text variant="heading">Personal AI Platform</Text>
+    <>
+      <main
+        className="shell"
+        inert={isWorkspacePreviewActive ? true : undefined}
+      >
+        <header className="shell-header">
+          <Text variant="heading">Personal AI Platform</Text>
 
-        <Stack direction="row" gap="small">
-          <ThemeSelector />
+          <Stack direction="row" gap="small">
+            <Button onClick={handleFeatureRequest}>+ Request feature</Button>
+          </Stack>
+        </header>
 
-          <Button onClick={handleFeatureRequest}>+ Request feature</Button>
-        </Stack>
-      </header>
+        <ThemePreviewBar />
 
-      <ThemePreviewBar />
+        {error && (
+          <div className="shell-error" role="alert">
+            Plugin catalog error: {error}
+          </div>
+        )}
 
-      <WorkspacePreview plugins={plugins} />
+        <WorkspaceLayout
+          position={workspace.navigation.position}
+          navigation={
+            <NavigationBar
+              workspace={workspace}
+              activePageId={activePage.id}
+              onSelectPage={setActivePageId}
+            />
+          }
+        >
+          <PageRenderer page={activePage} plugins={plugins} />
+        </WorkspaceLayout>
 
-      <PageSelector
-        pages={workspace.pages}
-        activePageId={activePage.id}
-        onSelectPage={setActivePageId}
-      />
+        {environment.showDevTools && <DeveloperTools />}
+      </main>
 
-      {error && (
-        <div className="shell-error" role="alert">
-          Plugin catalog error: {error}
-        </div>
-      )}
-
-      <PageRenderer page={activePage} plugins={plugins} />
-
-      <WorkspaceControls />
-
-      <WorkspaceHistory />
-
-      <ThemeHistory />
-    </main>
+      <WorkspacePreview activePageId={activePage.id} plugins={plugins} />
+    </>
   );
 }

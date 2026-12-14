@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { applyTheme } from "@personal-ai/ui";
 
 import "@personal-ai/ui/styles.css";
+import "./index.css";
 
 import { ThemeProvider } from "./theme/ThemeProvider";
 

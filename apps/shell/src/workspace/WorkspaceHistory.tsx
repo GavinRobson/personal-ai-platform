@@ -26,6 +26,20 @@ export function WorkspaceHistory() {
                 <Text variant="muted">{instanceCount} surface instances</Text>
 
                 <Text variant="muted">
+                  Navigation: {revision.value.navigation.position}
+                  {" · "}
+                  {revision.value.navigation.appearance}
+                </Text>
+
+                <Text variant="muted">
+                  {revision.value.navigation.size}
+                  {" · "}
+                  {revision.value.navigation.showLabels
+                    ? "Labels visible"
+                    : "Icons only"}
+                </Text>
+
+                <Text variant="muted">
                   {new Date(revision.createdAt).toLocaleString()}
                 </Text>
 
