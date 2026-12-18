@@ -6,12 +6,13 @@ import (
 	"net/http"
 
 	"personal-ai-platform/runtime/internal/config"
+	"personal-ai-platform/runtime/internal/configuration"
 	"personal-ai-platform/runtime/internal/registry"
 )
 
 const RuntimeVersion = "0.1.0"
 
-func NewAPI(cfg config.Config) http.Handler {
+func NewAPI(cfg config.Config, configurationService *configuration.Service) http.Handler {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc(
@@ -69,6 +70,9 @@ func NewAPI(cfg config.Config) http.Handler {
 			)
 		},
 	)
+
+	RegisterConfigurationRoutes(mux, configurationService, cfg.ShellOrigin)
+
 	return requireHost(mux, cfg.APIAddr, "127.0.0.1:8080")
 }
 

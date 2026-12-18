@@ -16,7 +16,8 @@ export function WorkspacePreview({
   activePageId,
   plugins,
 }: WorkspacePreviewProps) {
-  const { candidate, acceptPreview, cancelPreview, error } = useWorkspace();
+  const { candidate, acceptPreview, cancelPreview, error, isSaving } =
+    useWorkspace();
   const overlayRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -83,17 +84,21 @@ export function WorkspacePreview({
       </div>
 
       <footer className="workspace-preview-footer">
-        <button className="workspace-preview-decline" onClick={cancelPreview}>
+        <button
+          className="workspace-preview-decline"
+          disabled={isSaving}
+          onClick={cancelPreview}
+        >
           Decline
         </button>
 
         {candidate && (
           <button
             className="workspace-preview-accept"
-            disabled={validationErrors.length > 0}
+            disabled={validationErrors.length > 0 || isSaving}
             onClick={handleAccept}
           >
-            Accept
+            {isSaving ? "Saving..." : "Accept"}
           </button>
         )}
       </footer>

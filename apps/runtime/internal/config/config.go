@@ -15,6 +15,7 @@ type Config struct {
 	APIAddr     string
 	AssetAddr   string
 	AssetOrigin string
+	ShellOrigin string
 	DataDir     string
 }
 
@@ -40,6 +41,7 @@ func Load() Config {
 		APIAddr:     env("PAI_API_ADDR", "127.0.0.1:8081"),
 		AssetAddr:   env("PAI_ASSET_ADDR", "127.0.0.1:8082"),
 		AssetOrigin: env("PAI_ASSET_ORIGIN", "http://127.0.0.1:8082"),
+		ShellOrigin: env("PAI_SHELL_ORIGIN", "http://127.0.0.1:8080"),
 		DataDir:     dataDir,
 	}
 }
@@ -141,5 +143,12 @@ func (c Config) PluginsPath() string {
 	return filepath.Join(
 		c.DataDir,
 		"plugins",
+	)
+}
+
+func (c Config) ConfigurationPath() string {
+	return filepath.Join(
+		c.DataDir,
+		"configuration",
 	)
 }

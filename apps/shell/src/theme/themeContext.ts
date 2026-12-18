@@ -20,16 +20,15 @@ export interface ThemeContextValue {
   revisions: readonly ThemeRevision[];
 
   error: string | null;
+  isSaving: boolean;
 
-  previewTheme: (
-    theme: Theme,
-    reason?: "selection" | "custom"
-  ) => void;
+  previewTheme: (theme: Theme, reason?: "selection" | "custom") => void;
 
-  acceptPreview: (candidateId: string) => boolean;
+  acceptPreview: (candidateId: string) => Promise<boolean>;
   cancelPreview: () => void;
   restoreRevision: (revisionId: string) => void;
   resetTheme: () => void;
+  reloadConfiguration: () => Promise<boolean>;
 }
 
 export const ThemeContext = createContext<ThemeContextValue | null>(null);

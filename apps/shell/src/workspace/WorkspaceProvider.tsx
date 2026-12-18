@@ -7,10 +7,9 @@ import {
 } from "@personal-ai/contracts";
 
 import { useVersionedConfig } from "../configuration/useVersionedConfig";
+import { runtimeWorkspaceStorage } from "../configuration/runtimeStorage";
 
 import { WorkspaceContext } from "./workspaceContext";
-
-import { workspaceStorage } from "./workspaceStorage";
 
 import { defaultWorkspace } from "./defaultWorkspace";
 
@@ -25,7 +24,7 @@ export function WorkspaceProvider({
 }: WorkspaceProviderProps) {
   const config = useVersionedConfig({
     schema: WorkspaceSchema,
-    storage: workspaceStorage,
+    storage: runtimeWorkspaceStorage,
     initialHistory,
   });
 
@@ -40,6 +39,8 @@ export function WorkspaceProvider({
 
         error: config.error,
 
+        isSaving: config.isSaving,
+
         previewWorkspace: (input) => config.preview(input, "custom"),
 
         acceptPreview: config.accept,
@@ -51,6 +52,8 @@ export function WorkspaceProvider({
         resetWorkspace: () => {
           config.preview(defaultWorkspace, "selection");
         },
+
+        reloadConfiguration: config.reload,
       }}
     >
       {children}

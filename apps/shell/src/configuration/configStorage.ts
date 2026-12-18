@@ -1,8 +1,9 @@
 import type { z } from "zod";
 
 import {
-  createConfigHistorySchema,
   type ConfigHistory,
+  type ConfigCandidate,
+  createConfigHistorySchema,
   type ConfigRevision,
   type ConfigRevisionReason,
 } from "@personal-ai/contracts";
@@ -10,6 +11,12 @@ import {
 export interface ConfigStorage<T> {
   load: () => ConfigHistory<T>;
   save: (history: ConfigHistory<T>) => void;
+}
+
+export interface RuntimeConfigStorage<T> {
+  load: () => Promise<ConfigHistory<T>>;
+  initialize: (history: ConfigHistory<T>) => Promise<ConfigHistory<T>>;
+  commit: (candidate: ConfigCandidate<T>) => Promise<ConfigHistory<T>>;
 }
 
 export function createRevision<T>(

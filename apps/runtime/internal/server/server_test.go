@@ -12,6 +12,7 @@ import (
 	"testing"
 
 	"personal-ai-platform/runtime/internal/config"
+	"personal-ai-platform/runtime/internal/configuration"
 )
 
 const testManifest = `{"pluginId":"clock","version":"0.1.0","sdkVersion":"0.1.0","entrypoint":"index.html","permissions":[],"targetPlatform":"web"}`
@@ -19,7 +20,7 @@ const testManifest = `{"pluginId":"clock","version":"0.1.0","sdkVersion":"0.1.0"
 func TestAPI(t *testing.T) {
 	cfg := testConfig(t)
 	writeTestRegistry(t, cfg, testManifest)
-	handler := NewAPI(cfg)
+	handler := NewAPI(cfg, newTestConfigurationService(t))
 
 	t.Run("health", func(t *testing.T) {
 		response := request(t, handler, http.MethodGet, "/api/v1/health", cfg.APIAddr)
@@ -77,6 +78,27 @@ func TestAPI(t *testing.T) {
 			t.Fatalf("status %d", response.Code)
 		}
 	})
+}
+
+func newTestConfigurationService(
+	t *testing.T,
+) *configuration.Service {
+	t.Helper()
+
+	validator, err := configuration.NewValidator()
+
+	if err != nil {
+		t.Fatalf(
+			"failed to initialize validator: %v",
+			err,
+		)
+	}
+
+	return configuration.NewService(
+		filepath.Join(t.TempDir(), "configuration"),
+		validator,
+		nil,
+	)
 }
 
 func TestAssets(t *testing.T) {

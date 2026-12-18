@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"log"
 	"net/http"
@@ -11,6 +12,8 @@ import (
 	"time"
 
 	"personal-ai-platform/runtime/internal/config"
+	"personal-ai-platform/runtime/internal/configuration"
+	"personal-ai-platform/runtime/internal/registry"
 	"personal-ai-platform/runtime/internal/server"
 )
 
@@ -24,9 +27,33 @@ func main() {
 		log.Fatal(err)
 	}
 
+	validator, err := configuration.NewValidator()
+
+	if err != nil {
+		log.Fatalf("Initialize configuration validator: %v", err)
+	}
+
+	validateCapabilities := func(value json.RawMessage) error {
+		installed, err := registry.Load(cfg.RegistryPath())
+
+		if err != nil {
+			return err
+		}
+
+		manifests := make([]json.RawMessage, 0, len(installed.Plugins))
+
+		for _, plugin := range installed.Plugins {
+			manifests = append(manifests, plugin.Manifest)
+		}
+
+		return configuration.ValidateInstalledSurfaces(value, manifests)
+	}
+
+	configurationService := configuration.NewService(cfg.ConfigurationPath(), validator, validateCapabilities)
+
 	api := &http.Server{
 		Addr:              cfg.APIAddr,
-		Handler:           server.NewAPI(cfg),
+		Handler:           server.NewAPI(cfg, configurationService),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      30 * time.Second,

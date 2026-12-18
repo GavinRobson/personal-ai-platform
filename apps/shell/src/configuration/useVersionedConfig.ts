@@ -1,18 +1,15 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import type { z } from "zod";
 
-import {
-  MAX_CONFIG_REVISIONS,
-  type ConfigCandidate,
-  type ConfigHistory,
-} from "@personal-ai/contracts";
+import type { ConfigCandidate, ConfigHistory } from "@personal-ai/contracts";
 
-import { createRevision, type ConfigStorage } from "./configStorage";
+import { isConfigurationConflict } from "./configApi";
+import type { RuntimeConfigStorage } from "./configStorage";
 
 interface VersionedConfigOptions<T> {
   schema: z.ZodType<T>;
-  storage: ConfigStorage<T>;
+  storage: RuntimeConfigStorage<T>;
   initialHistory: ConfigHistory<T>;
 }
 
@@ -26,6 +23,10 @@ export function useVersionedConfig<T>({
   const [candidate, setCandidate] = useState<ConfigCandidate<T> | null>(null);
 
   const [error, setError] = useState<string | null>(null);
+
+  const [isSaving, setIsSaving] = useState(false);
+
+  const savingRef = useRef(false);
 
   const committedRevision = history.revisions[0];
 
@@ -57,7 +58,21 @@ export function useVersionedConfig<T>({
     return true;
   }
 
-  function accept(candidateId: string): boolean {
+  async function reload(): Promise<boolean> {
+    try {
+      setHistory(await storage.load());
+      setError(null);
+      return true;
+    } catch (error) {
+      console.error("Configuration reload failed:", error);
+      setError("Unable to reload configuration.");
+      return false;
+    }
+  }
+
+  async function accept(candidateId: string): Promise<boolean> {
+    if (savingRef.current) return false;
+
     if (!candidate || candidate.id !== candidateId) {
       setError("This preview is no longer active.");
 
@@ -70,28 +85,14 @@ export function useVersionedConfig<T>({
       return false;
     }
 
+    savingRef.current = true;
+    setIsSaving(true);
+
     try {
-      const validated = schema.parse(candidate.value);
+      schema.parse(candidate.value);
+      const authoritativeHistory = await storage.commit(candidate);
 
-      const revision = createRevision(
-        validated,
-        candidate.reason,
-        candidate.restoredFrom,
-      );
-
-      const nextHistory: ConfigHistory<T> = {
-        version: 1,
-
-        revisions: [revision, ...history.revisions].slice(
-          0,
-          MAX_CONFIG_REVISIONS,
-        ),
-      };
-
-      // Persist first. Publish only after success.
-      storage.save(nextHistory);
-
-      setHistory(nextHistory);
+      setHistory(authoritativeHistory);
       setCandidate(null);
       setError(null);
 
@@ -99,9 +100,21 @@ export function useVersionedConfig<T>({
     } catch (error) {
       console.error("Configuration commit failed:", error);
 
-      setError("Unable to save configuration.");
+      if (isConfigurationConflict(error)) {
+        try {
+          setHistory(await storage.load());
+        } catch (reloadError) {
+          console.error("Configuration conflict reload failed:", reloadError);
+        }
+        setError("The committed configuration has changed. Review and retry.");
+      } else {
+        setError("Unable to save configuration.");
+      }
 
       return false;
+    } finally {
+      savingRef.current = false;
+      setIsSaving(false);
     }
   }
 
@@ -147,9 +160,11 @@ export function useVersionedConfig<T>({
     candidate,
     revisions: history.revisions,
     error,
+    isSaving,
     preview,
     accept,
     cancel,
     restore,
+    reload,
   };
 }

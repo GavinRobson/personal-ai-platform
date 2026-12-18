@@ -1,8 +1,14 @@
 import { useTheme } from "./themeContext";
 
 export function ThemePreviewBar() {
-  const { candidate, committedTheme, acceptPreview, cancelPreview, error } =
-    useTheme();
+  const {
+    candidate,
+    committedTheme,
+    acceptPreview,
+    cancelPreview,
+    error,
+    isSaving,
+  } = useTheme();
 
   if (!candidate && !error) return null;
 
@@ -17,15 +23,20 @@ export function ThemePreviewBar() {
           </div>
 
           <div className="theme-preview-actions">
-            <button className="theme-preview-cancel" onClick={cancelPreview}>
+            <button
+              className="theme-preview-cancel"
+              disabled={isSaving}
+              onClick={cancelPreview}
+            >
               Cancel
             </button>
 
             <button
               className="theme-preview-accept"
+              disabled={isSaving}
               onClick={() => acceptPreview(candidate.id)}
             >
-              Accept theme
+              {isSaving ? "Saving..." : "Accept theme"}
             </button>
           </div>
         </>

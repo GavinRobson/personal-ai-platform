@@ -13,3 +13,27 @@ body,
 *::after {
   box-sizing: border-box;
 }
+
+.startup-status {
+  display: grid;
+  place-content: center;
+  gap: 1rem;
+  width: 100%;
+  height: 100%;
+  padding: 2rem;
+  color: var(--pai-color-text, #1d2433);
+  text-align: center;
+  background: var(--pai-color-background, #f4f1e8);
+}
+
+.startup-status h1,
+.startup-status p {
+  margin: 0;
+}
+
+.startup-status button {
+  justify-self: center;
+  padding: 0.65rem 1.2rem;
+  font: inherit;
+  cursor: pointer;
+}

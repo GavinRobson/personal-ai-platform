@@ -14,7 +14,8 @@
   "scripts": {
     "build": "tsc",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "generate:runtime-schemas": "node scripts/generate-runtime-schemas.mjs"
   },
   "dependencies": {
     "zod": "^4.6.7"

@@ -36,8 +36,8 @@ clock:
 	pnpm --dir plugins/clock dev
 preview-clock:
 	pnpm --dir plugins/clock preview
-runtime: seed-runtime build-runtime
-	PAI_DATA_DIR="$(CURDIR)/.runtime" ./dist/runtime
+runtime:
+	cd apps/runtime && PAI_DATA_DIR=../../.runtime go run ./cmd/runtime
 seed-runtime: dev-build
 	node scripts/seed-runtime.mjs
 test-runtime:

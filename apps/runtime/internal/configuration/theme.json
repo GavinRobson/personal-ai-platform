@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "version": {
+      "type": "number",
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1
+    },
+    "colors": {
+      "type": "object",
+      "properties": {
+        "background": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "surface": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "text": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "muted": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "primary": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "primaryText": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "border": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "danger": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      },
+      "required": [
+        "background",
+        "surface",
+        "text",
+        "muted",
+        "primary",
+        "primaryText",
+        "border",
+        "danger"
+      ],
+      "additionalProperties": false
+    },
+    "radius": {
+      "type": "object",
+      "properties": {
+        "small": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "medium": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 32
+        },
+        "large": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 48
+        }
+      },
+      "required": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "additionalProperties": false
+    },
+    "spacing": {
+      "type": "object",
+      "properties": {
+        "small": {
+          "type": "number",
+          "minimum": 4,
+          "maximum": 16
+        },
+        "medium": {
+          "type": "number",
+          "minimum": 8,
+          "maximum": 32
+        },
+        "large": {
+          "type": "number",
+          "minimum": 12,
+          "maximum": 48
+        }
+      },
+      "required": [
+        "small",
+        "medium",
+        "large"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "id",
+    "version",
+    "name",
+    "colors",
+    "radius",
+    "spacing"
+  ],
+  "additionalProperties": false
+}
