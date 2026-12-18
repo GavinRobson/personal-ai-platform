@@ -5,6 +5,7 @@ import { mkdir, writeFile } from "node:fs/promises";
 import {
   ThemeSchema,
   WorkspaceSchema,
+  PluginManifestSchema,
   createConfigHistorySchema,
 } from "../dist/index.js";
 
@@ -19,6 +20,7 @@ const schemas = {
   "theme.json": ThemeSchema,
   "workspace.json": WorkspaceSchema,
   "theme-history.json": createConfigHistorySchema(ThemeSchema),
+  "plugin-manifest.json": PluginManifestSchema,
   "workspace-history.json": createConfigHistorySchema(WorkspaceSchema),
 };
 

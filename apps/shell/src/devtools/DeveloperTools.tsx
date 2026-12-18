@@ -6,8 +6,14 @@ import { ThemeSelector } from "../theme/ThemeSelector";
 import { WorkspaceControls } from "../workspace/WorkspaceControls";
 import { WorkspaceHistory } from "../workspace/WorkspaceHistory";
 import { useWorkspace } from "../workspace/workspaceContext";
+import type { InstalledPlugin } from "../plugins/types";
+import { AddSurfaceControls } from "../workspace/AddSurfaceControls";
 
-export function DeveloperTools() {
+interface DeveloperToolsProps {
+  plugins: readonly InstalledPlugin[];
+}
+
+export function DeveloperTools({ plugins }: DeveloperToolsProps) {
   const { candidate } = useWorkspace();
   const [isOpen, setIsOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -76,6 +82,7 @@ export function DeveloperTools() {
               <ThemeSelector />
               <ThemeHistory />
               <WorkspaceControls />
+              <AddSurfaceControls plugins={plugins} />
               <WorkspaceHistory />
               <NavigationControls />
             </div>

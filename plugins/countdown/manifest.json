@@ -1,0 +1,16 @@
+{
+  "pluginId": "countdown",
+  "version": "1.0.0",
+  "sdkVersion": "0.1.0",
+  "entrypoint": "index.html",
+  "permissions": [],
+  "targetPlatform": "web",
+  "surfaces": [
+    {
+      "id": "default",
+      "name": "Countdown",
+      "type": "panel",
+      "description": "A configurable countdown timer"
+    }
+  ]
+}

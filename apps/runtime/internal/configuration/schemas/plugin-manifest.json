@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "pluginId": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 64,
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "sdkVersion": {
+      "type": "string",
+      "const": "0.1.0"
+    },
+    "entrypoint": {
+      "type": "string",
+      "const": "index.html"
+    },
+    "permissions": {
+      "maxItems": 0,
+      "type": "array",
+      "items": {
+        "not": {}
+      }
+    },
+    "targetPlatform": {
+      "type": "string",
+      "const": "web"
+    },
+    "surfaces": {
+      "minItems": 1,
+      "maxItems": 32,
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "panel",
+              "page"
+            ]
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "pluginId",
+    "version",
+    "sdkVersion",
+    "entrypoint",
+    "permissions",
+    "targetPlatform"
+  ],
+  "additionalProperties": false
+}

@@ -26,7 +26,9 @@ import * as contracts from "../packages/contracts/dist/index.js";
 
 const ROOT = fileURLToPath(new URL("../", import.meta.url));
 
-const RUNTIME_DIR = path.join(ROOT, ".runtime");
+const RUNTIME_DIR = process.env.PAI_DATA_DIR
+  ? path.resolve(process.env.PAI_DATA_DIR)
+  : path.join(ROOT, ".runtime");
 
 const PLUGINS_DIR = path.join(RUNTIME_DIR, "plugins");
 

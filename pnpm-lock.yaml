@@ -11,6 +11,9 @@ importers:
       '@playwright/test':
         specifier: ^1.65.2
         version: 1.65.2
+      fflate:
+        specifier: ^0.8.4
+        version: 0.8.4
       prettier:
         specifier: ^3.10.2
         version: 3.10.2
@@ -119,6 +122,58 @@ importers:
         version: 6.0.3
 
   plugins/clock:
+    dependencies:
+      '@personal-ai/sdk':
+        specifier: workspace:*
+        version: link:../../packages/sdk
+      '@personal-ai/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      react:
+        specifier: ^19.3.1
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.3.1
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@eslint/js':
+        specifier: ^10.0.1
+        version: 10.0.1(eslint@10.16.0)
+      '@types/node':
+        specifier: ^26.6.6
+        version: 26.6.11
+      '@types/react':
+        specifier: ^19.3.0
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: ^19.3.0
+        version: 19.3.0(@types/react@19.3.3)
+      '@vitejs/plugin-react':
+        specifier: ^6.3.0
+        version: 6.3.1(vite@8.4.1(@types/node@26.6.11))
+      eslint:
+        specifier: ^10.15.0
+        version: 10.16.0
+      eslint-plugin-react-hooks:
+        specifier: ^7.1.1
+        version: 7.1.1(eslint@10.16.0)
+      eslint-plugin-react-refresh:
+        specifier: ^0.5.8
+        version: 0.5.8(eslint@10.16.0)
+      globals:
+        specifier: ^17.14.0
+        version: 17.15.0
+      typescript:
+        specifier: ~6.0.3
+        version: 6.0.3
+      typescript-eslint:
+        specifier: ^8.73.0
+        version: 8.75.0(eslint@10.16.0)(typescript@6.0.3)
+      vite:
+        specifier: ^8.4.0
+        version: 8.4.1(@types/node@26.6.11)
+
+  plugins/countdown:
     dependencies:
       '@personal-ai/sdk':
         specifier: workspace:*
@@ -777,6 +832,9 @@ packages:
     peerDependenciesMeta:
       picomatch:
         optional: true
+
+  fflate@0.8.4:
+    resolution: {integrity: sha512-31zLjOeUJqsPvFbeH42HtJbWsD1yuoqmx8qkBr34rC7FbWbN8R8wdFydoXLcT2zM+LjOdXZxUQ6e7lcub5vuoQ==}
 
   file-entry-cache@11.1.5:
     resolution: {integrity: sha512-+PFTHITI08JIGhnNpGNI8T8inUpgZfk3GNEqfT9R2zZV2iFXg3CvqzSl/uEhs7TSGujYRELEANyDvS8Fj7+S7Q==}
@@ -1804,6 +1862,8 @@ snapshots:
   fdir@6.5.0(picomatch@4.0.7):
     optionalDependencies:
       picomatch: 4.0.7
+
+  fflate@0.8.4: {}
 
   file-entry-cache@11.1.5:
     dependencies:

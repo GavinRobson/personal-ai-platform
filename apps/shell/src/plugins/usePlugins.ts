@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { validateManifest } from "@personal-ai/contracts";
 import type { InstalledPlugin } from "./types";
+import { environment } from "../config/environment";
 
-const allowedOrigins = new Set(["http://127.0.0.1:8082"]);
+const allowedOrigins = new Set([new URL(environment.pluginAssetOrigin).origin]);
 
 function validateInstalledPlugin(input: unknown): InstalledPlugin {
   if (typeof input !== "object" || input === null) {

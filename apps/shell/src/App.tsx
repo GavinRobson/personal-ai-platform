@@ -77,7 +77,7 @@ export default function App() {
           <PageRenderer page={activePage} plugins={plugins} />
         </WorkspaceLayout>
 
-        {environment.showDevTools && <DeveloperTools />}
+        {environment.showDevTools && <DeveloperTools plugins={plugins} />}
       </main>
 
       <WorkspacePreview activePageId={activePage.id} plugins={plugins} />

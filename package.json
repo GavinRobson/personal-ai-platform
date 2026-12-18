@@ -15,6 +15,7 @@
   "private": true,
   "devDependencies": {
     "@playwright/test": "^1.65.2",
+    "fflate": "^0.8.4",
     "prettier": "^3.10.2",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"

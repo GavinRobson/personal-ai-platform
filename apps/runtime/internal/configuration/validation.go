@@ -28,6 +28,7 @@ func NewValidator() (*Validator, error) {
 		"workspace",
 		"theme-history",
 		"workspace-history",
+		"plugin-manifest",
 	}
 
 	for _, name := range names {
@@ -117,4 +118,8 @@ func (v *Validator) ValidateHistory(domain Domain, history History) error {
 	}
 
 	return nil
+}
+
+func (v *Validator) ValidateManifest(value json.RawMessage) error {
+	return v.validate("plugin-manifest", value)
 }

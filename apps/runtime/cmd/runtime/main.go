@@ -11,8 +11,10 @@ import (
 	"syscall"
 	"time"
 
+	"personal-ai-platform/runtime/internal/admin"
 	"personal-ai-platform/runtime/internal/config"
 	"personal-ai-platform/runtime/internal/configuration"
+	"personal-ai-platform/runtime/internal/installer"
 	"personal-ai-platform/runtime/internal/registry"
 	"personal-ai-platform/runtime/internal/server"
 )
@@ -51,13 +53,31 @@ func main() {
 
 	configurationService := configuration.NewService(cfg.ConfigurationPath(), validator, validateCapabilities)
 
+	installationService := installer.NewService(cfg, validator)
+
+	adminListener, err := admin.Listen(cfg.DataDir)
+
+	if err != nil {
+		log.Fatalf("Initialize administrative listener: %v", err)
+	}
+
+	defer adminListener.Close()
+
+	adminServer := &http.Server{
+		Handler:           admin.NewHandler(installationService),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      60 * time.Second,
+		IdleTimeout:       30 * time.Second,
+	}
+
 	api := &http.Server{
 		Addr:              cfg.APIAddr,
 		Handler:           server.NewAPI(cfg, configurationService),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
-		WriteTimeout:      30 * time.Second,
-		IdleTimeout:       60 * time.Second,
+		WriteTimeout:      60 * time.Second,
+		IdleTimeout:       30 * time.Second,
 	}
 
 	assets := &http.Server{
@@ -65,8 +85,8 @@ func main() {
 		Handler:           server.NewAssets(cfg),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
-		WriteTimeout:      30 * time.Second,
-		IdleTimeout:       60 * time.Second,
+		WriteTimeout:      60 * time.Second,
+		IdleTimeout:       30 * time.Second,
 	}
 
 	ctx, stop := signal.NotifyContext(
@@ -77,7 +97,7 @@ func main() {
 
 	defer stop()
 
-	failures := make(chan error, 2)
+	failures := make(chan error, 3)
 
 	start := func(s *http.Server) {
 		log.Printf("Listening on %s", s.Addr)
@@ -91,6 +111,16 @@ func main() {
 
 	go start(api)
 	go start(assets)
+
+	go func() {
+		log.Printf("Administrative socket: %s", adminListener.Addr())
+
+		err := adminServer.Serve(adminListener)
+
+		if err != nil && !errors.Is(err, http.ErrServerClosed) {
+			failures <- err
+		}
+	}()
 
 	var failed bool
 	select {
@@ -114,6 +144,12 @@ func main() {
 		log.Printf("Asset shutdown: %v", err)
 	}
 
+	if err := adminServer.Shutdown(shutdown); err != nil {
+		log.Printf("Administrative shutdown: %v", err)
+		_ = adminServer.Close()
+	}
+
+	_ = adminListener.Close()
 	if failed {
 		os.Exit(1)
 	}

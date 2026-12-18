@@ -1,0 +1,13 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.countdown-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--pai-space-small);
+}

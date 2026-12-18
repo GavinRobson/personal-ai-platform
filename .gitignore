@@ -3,3 +3,4 @@ dist/
 .env*
 .runtime/
 /apps/runtime/runtime
+artifacts/
