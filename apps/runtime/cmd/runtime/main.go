@@ -1,0 +1,93 @@
+package main
+
+import (
+	"context"
+	"errors"
+	"log"
+	"net/http"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
+
+	"personal-ai-platform/runtime/internal/config"
+	"personal-ai-platform/runtime/internal/server"
+)
+
+func main() {
+	cfg := config.Load()
+	if err := cfg.Validate(); err != nil {
+		log.Fatalf("Invalid runtime configuration: %v", err)
+	}
+
+	if err := os.MkdirAll(cfg.PluginsPath(), 0755); err != nil {
+		log.Fatal(err)
+	}
+
+	api := &http.Server{
+		Addr:              cfg.APIAddr,
+		Handler:           server.NewAPI(cfg),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+
+	assets := &http.Server{
+		Addr:              cfg.AssetAddr,
+		Handler:           server.NewAssets(cfg),
+		ReadHeaderTimeout: 5 * time.Second,
+		ReadTimeout:       10 * time.Second,
+		WriteTimeout:      30 * time.Second,
+		IdleTimeout:       60 * time.Second,
+	}
+
+	ctx, stop := signal.NotifyContext(
+		context.Background(),
+		os.Interrupt,
+		syscall.SIGTERM,
+	)
+
+	defer stop()
+
+	failures := make(chan error, 2)
+
+	start := func(s *http.Server) {
+		log.Printf("Listening on %s", s.Addr)
+
+		err := s.ListenAndServe()
+
+		if err != nil && !errors.Is(err, http.ErrServerClosed) {
+			failures <- err
+		}
+	}
+
+	go start(api)
+	go start(assets)
+
+	var failed bool
+	select {
+	case <-ctx.Done():
+		log.Println("Runtime shutting down")
+
+	case err := <-failures:
+		log.Printf("Runtime failure: %v", err)
+		failed = true
+	}
+
+	shutdown, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+
+	defer cancel()
+
+	if err := api.Shutdown(shutdown); err != nil {
+		log.Printf("API shutdown: %v", err)
+	}
+
+	if err := assets.Shutdown(shutdown); err != nil {
+		log.Printf("Asset shutdown: %v", err)
+	}
+
+	if failed {
+		os.Exit(1)
+	}
+}

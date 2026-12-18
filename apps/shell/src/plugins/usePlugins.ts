@@ -2,10 +2,7 @@ import { useEffect, useState } from "react";
 import { validateManifest } from "@personal-ai/contracts";
 import type { InstalledPlugin } from "./types";
 
-const allowedOrigins = new Set([
-  "http://127.0.0.1:4174",
-  "http://127.0.0.1:4175",
-]);
+const allowedOrigins = new Set(["http://127.0.0.1:8082"]);
 
 function validateInstalledPlugin(input: unknown): InstalledPlugin {
   if (typeof input !== "object" || input === null) {
@@ -25,10 +22,11 @@ function validateInstalledPlugin(input: unknown): InstalledPlugin {
   }
 
   const url = new URL(record.entryUrl);
+  const expectedPath = `/plugins/${result.data.pluginId}/${result.data.version}/${result.data.entrypoint}`;
 
   if (
     !allowedOrigins.has(url.origin) ||
-    url.pathname !== `/${result.data.entrypoint}` ||
+    url.pathname !== expectedPath ||
     url.username ||
     url.password ||
     url.search ||
@@ -59,7 +57,7 @@ export function usePlugins() {
       loading = true;
 
       try {
-        const response = await fetch("/plugins.json", {
+        const response = await fetch("/api/v1/plugins", {
           cache: "no-store",
           signal: controller.signal,
         });

@@ -1,9 +1,9 @@
 .DEFAULT_GOAL := help
-.PHONY: help install dev kiosk dev-build platform-dev shell clock runtime test build format lint check deploy deploy-plugin
+.PHONY: help install dev kiosk dev-build platform-dev shell clock stopwatch preview-clock preview-stopwatch runtime seed-runtime test-runtime build-runtime test build format lint check deploy deploy-plugin
 APP ?=
 PKG := $(if $(APP),--filter @personal-ai/$(APP),-r)
 help:
-	@echo "make install | dev | kiosk | shell | clock | runtime | test | build | format | lint | check | deploy | deploy-plugin"
+	@echo "make install | dev | kiosk | shell | clock | runtime | seed-runtime | test-runtime | build-runtime | test | build | format | lint | check | deploy | deploy-plugin"
 install:
 	pnpm install --frozen-lockfile
 dev: DEV_TOOLS := true
@@ -15,11 +15,16 @@ dev-build:
 	pnpm --filter @personal-ai/ui run build
 	pnpm --filter @personal-ai/sdk run build
 	pnpm --parallel --filter clock --filter stopwatch run build
-platform-dev: dev-build
-	@VITE_SHOW_DEV_TOOLS=$(DEV_TOOLS) pnpm --dir apps/shell dev & shell_pid=$$!; \
-	pnpm --parallel --filter clock --filter stopwatch run preview & plugin_pid=$$!; \
-	trap 'kill $$shell_pid $$plugin_pid 2>/dev/null || true' INT TERM EXIT; \
-	wait
+platform-dev: seed-runtime build-runtime
+	@runtime_pid=; shell_pid=; \
+	cleanup() { trap - EXIT INT TERM; kill $$shell_pid $$runtime_pid 2>/dev/null || true; wait $$shell_pid $$runtime_pid 2>/dev/null || true; }; \
+	trap cleanup EXIT; \
+	trap 'exit 130' INT; \
+	trap 'exit 143' TERM; \
+	PAI_DATA_DIR="$(CURDIR)/.runtime" ./dist/runtime & runtime_pid=$$!; \
+	VITE_SHOW_DEV_TOOLS=$(DEV_TOOLS) pnpm --dir apps/shell dev & shell_pid=$$!; \
+	while kill -0 $$runtime_pid 2>/dev/null && kill -0 $$shell_pid 2>/dev/null; do sleep 1; done; \
+	exit 1
 shell:
 	pnpm --dir apps/shell dev
 
@@ -31,18 +36,26 @@ clock:
 	pnpm --dir plugins/clock dev
 preview-clock:
 	pnpm --dir plugins/clock preview
-runtime:
-	cd apps/runtime && go run .
+runtime: seed-runtime build-runtime
+	PAI_DATA_DIR="$(CURDIR)/.runtime" ./dist/runtime
+seed-runtime: dev-build
+	node scripts/seed-runtime.mjs
+test-runtime:
+	go -C apps/runtime test ./...
+build-runtime:
+	mkdir -p dist
+	go -C apps/runtime build -o ../../dist/runtime ./cmd/runtime
 test:
-	pnpm $(PKG) run test
 ifeq ($(APP),)
-	cd apps/runtime && go test ./...
+	pnpm test
+	$(MAKE) test-runtime
+else
+	pnpm $(PKG) run test
 endif
 build:
 	pnpm $(PKG) run build
 ifeq ($(APP),)
-	mkdir -p dist
-	cd apps/runtime && go build -o ../../dist/runtime .
+	$(MAKE) build-runtime
 endif
 format:
 	pnpm exec prettier --write .
